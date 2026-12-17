@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Marketing Fair Studio</title>
+<meta name="claude:search" content="A student tool for a business class marketing fair. Students log evidence for six hypotheses, build their marketing plan, practice answering visitor questions, self-score with a rubric, and export a slide outline. Looks like a clean tabbed checklist app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2328;--mu:#5f6670;--ac:#1d6fd8;--ok:#1a7f4b;--wa:#b4540a;--bd:#d9d6cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181c;--card:#1f2228;--tx:#eceae4;--mu:#a2a8b1;--ac:#6aa7f5;--ok:#58c58a;--wa:#f0a05a;--bd:#363a42}}
+:root[data-theme="dark"]{--bg:#16181c;--card:#1f2228;--tx:#eceae4;--mu:#a2a8b1;--ac:#6aa7f5;--ok:#58c58a;--wa:#f0a05a;--bd:#363a42}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+.mu{color:var(--mu);font-size:.9rem}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0 2px}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+nav button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+textarea,input[type=text],input[type=number],select{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px;margin:4px 0 8px}
+textarea{min-height:64px}
+label.c{display:inline-block;margin:2px 12px 2px 0;font-size:.95rem}
+.st{font-size:.9rem;margin-top:4px}.ok{color:var(--ok)}.wa{color:var(--wa)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{border:1px solid var(--bd);padding:6px;text-align:center}td:first-child,th:first-child{text-align:left}.tw{overflow-x:auto}
+</style></head><body><main>
+<h1>Marketing Fair Studio</h1>
+<div class="mu">Build your evidence, plan, and pitch. Use the Download tab to save your work and submit it in Canvas.</div>
+<input type="text" id="gn" placeholder="Group name" onchange="setG(this.value)"><input type="text" id="nm" placeholder="Student names" onchange="S.names=this.value.trim();save()"><div class="st wa" id="pm"></div>
+<div class="bar"><i id="mb"></i></div><div class="mu" id="mt"></div>
+<nav id="nav"></nav><div id="v"></div>
+</main>
+<script>
+const HY=["Target customer profile","Minimum viable product (MVP)","Customer preferences","Branding","Price and pricing strategy","Marketing campaign"];
+const HS=["The customer most likely to buy our product is ___ who ___.","If we offer a basic version, customers will see value and be willing to buy.","Our target customer cares most about the ___ feature.","Our target customer will prefer Version A of our brand.","Customers will buy enough units at $___ for us to be profitable.","___ is the most effective platform to reach our customers."];
+const ME=["Survey","Interview","Focus group","Experiment","Observation","A/B test"];
+const PF=[["prod","Product description","What is it and who is it for?"],["obj","Marketing objective","How will you attract, reach, and retain your target customers?"],["vp","Value proposition","Who does it serve, what need does it meet, and how is it better than alternatives?"],["a1","Promotional artifact 1","What is it, and which brand/Cialdini idea does it use?"],["a2","Promotional artifact 2","Describe it."],["a3","Promotional artifact 3","Describe it."],["dig","Which artifact is your digital marketing tool?","Name it and the platform."],["viz","Data visualization","Which chart, and which raw data does it come from (e.g., Survey Q3, n = 22)?"]];
+const QS=["Why did you choose that price? What evidence supports it?","Who exactly is your target customer, and how do you know?","What did your research show that surprised you?","Why is your product better than the alternatives?","Why did you pick that marketing channel or platform?","What did you change after testing your idea?","How does your brand fit your customer?","Which Cialdini principle is in your sales tactic, and why will it work on your customer?"];
+const VOC=["value proposition","target market","positioning","pricing","cialdini","reciprocity","scarcity","social proof","authority","commitment","liking","channel","brand","hypothesis","mvp","segment"];
+const RN=["Research and hypothesis testing (x3)","Using evidence to make and revise decisions (x2)","Plan completeness and coherence (x2)","Promotional artifacts (x1)","Data visualization (x1)","Presentation and fair engagement (x1)"];
+const RW=[3,2,2,1,1,1];
+const RD=["4 = all six hypotheses tested with raw evidence, sample sizes, and honest findings.","4 = decisions cite data; plan was revised based on findings and feedback.","4 = every required element present and aligned to one target customer.","4 = three polished artifacts, one digital, consistent with brand.","4 = accurate, labeled, sourced, and supports a specific claim.","4 = clear pitch, everyone contributes, fair data collected, specific peer feedback."];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+function fresh(){return{h:HY.map(()=>({t:"",m:[],n:"",raw:false,s:""})),p:{},r:[0,0,0,0,0,0],g:0,done:{},tab:0}}
+function load(){try{const x=JSON.parse(localStorage.getItem("mfs"));return x&&x.h?x:null}catch(e){return null}}
+let S=load()||fresh();
+function save(){try{localStorage.setItem("mfs",JSON.stringify(S,(k,v)=>(k==="img"||k==="brand")?(v?"[photo]":""):v));return true}catch(e){return false}}
+function miss(x){const m=[];if(x.t.trim().length<=10)m.push("hypothesis statement");if(!x.m.length)m.push("research method");if(!(+x.n>0))m.push("sample size");if(!(x.raw&&((x.link||"").trim()||x.img)))m.push("raw evidence (check the box and add a link or photo)");if(x.s.trim().length<=5)m.push("a surprise or challenge");return m}
+function pct(){const r=S.h.filter(x=>!miss(x).length).length;const p=PF.filter(f=>(S.p[f[0]]||"").trim().length>3).length;const q=Object.keys(S.done).length;return Math.round(r/6*50+p/PF.length*30+Math.min(q,3)/3*20)}
+function meter(){const v=pct();$("#mb").style.width=v+"%";$("#mt").textContent="Overall readiness: "+v+"%"}
+function sv(){save();meter()}
+function stat(i){const m=miss(S.h[i]);const e=$("#st"+i);if(!e)return;e.className="st "+(m.length?"wa":"ok");e.textContent=(m.length?"Still needed: "+m.join(", ")+(S.h[i].raw?"":" (no raw evidence caps your research score at 2)"):"Ready for the Evidence Audit.")}
+function tog(i,k){const a=S.h[i].m;const j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);sv();stat(i)}
+function hset(i,k,v){S.h[i][k]=v;sv();stat(i)}
+function pset(k,v){S.p[k]=v;sv()}
+function tabs(){const T=["Evidence","Plan","Pitch practice","Self-score","Slide outline","Download"];$("#nav").innerHTML=T.map((t,i)=>`<button class="${i==S.tab?"on":""}" onclick="S.tab=${i};save();show()">${t}</button>`).join("")}
+function show(){tabs();([ev,plan,pitch,score,outl,dl][S.tab]||ev)();meter();if(S.tab==0)S.h.forEach((x,i)=>stat(i))}
+function ev(){$("#v").innerHTML=`<div class="mu" style="margin-bottom:10px">For each starred element, log the real evidence. Your teacher will check it at the Evidence Audit.</div>`+S.h.map((x,i)=>`<div class="card"><h2>${i+1}. ${HY[i]}</h2><div class="mu">Pull from: ${HT[i]}</div>
+<label class="mu">Hypothesis</label><textarea placeholder="${esc(HS[i])}" oninput="hset(${i},'t',this.value)">${esc(x.t)}</textarea>
+<div>${ME.map(k=>`<label class="c"><input type="checkbox" ${x.m.includes(k)?"checked":""} onchange="tog(${i},'${k}')"> ${k}</label>`).join("")}</div>
+<div class="row"><div><label class="mu">How many people did you ask or observe?</label><input type="number" min="0" value="${esc(x.n)}" oninput="hset(${i},'n',this.value)"></div>
+<div><label class="mu">Secondary sources (titles or links)</label><input type="text" value="${esc(x.sec||"")}" oninput="hset(${i},'sec',this.value)"></div></div>
+<label class="c"><input type="checkbox" ${x.raw?"checked":""} onchange="hset(${i},'raw',this.checked)"> Raw evidence is attached or linked (responses, notes, tallies)</label>
+<label class="mu" style="display:block">Link to your raw data (shared sheet, form results, folder)</label><input type="text" value="${esc(x.link||"")}" oninput="hset(${i},'link',this.value)">
+<label class="mu" style="display:block">Photo of your raw data (tally sheet, notes, screenshot)</label><input type="file" accept="image/*" onchange="pic(${i},this.files[0])">${x.img?`<div><img src="${x.img}" style="max-width:100%;max-height:180px;border-radius:6px"> <button class="btn" onclick="clr(${i})">Remove</button></div>`:""}
+<label class="mu" style="display:block">What supported your hypothesis? What challenged or surprised you?</label><textarea oninput="hset(${i},'s',this.value)">${esc(x.s)}</textarea>
+<div class="st" id="st${i}"></div></div>`).join("")}
+function plan(){$("#v").innerHTML=`<div class="mu" style="margin-bottom:10px">These are the required parts of your fair deliverable.</div>`+PF.map(f=>`<div class="card"><h2>${f[1]}</h2><div class="mu">${f[2]}</div><textarea oninput="pset('${f[0]}',this.value)">${esc(S.p[f[0]]||"")}</textarea></div>`).join("")+brandCard()}
+function pitch(){const q=S.g%QS.length;$("#v").innerHTML=`<div class="card"><h2>Fair visitor says:</h2><p style="font-size:1.1rem">“${QS[q]}”</p>
+<textarea id="ans" placeholder="Answer the way you would at your booth…"></textarea>
+<button class="btn pri" onclick="chk()">Check my answer</button> <button class="btn" onclick="S.g++;save();pitch()">New visitor</button>
+<div id="res" style="margin-top:10px"></div></div><div class="mu">Strong answers use numbers, name the research method, tie back to the customer, and use class vocabulary. Good answers so far: ${Object.keys(S.done).length}</div>`}
+function chk(){const a=$("#ans").value,l=a.toLowerCase(),q=S.g%QS.length;
+const c=[["Uses real data (a number or sample size)",/\d/.test(a)],["Names the research method",/survey|interview|a\/b|observ|focus group|experiment|tested|secondary/.test(l)],["Connects to the target customer",/customer|target|students|buyers/.test(l)],["Uses at least 2 course terms",VOC.filter(w=>l.includes(w)).length>=2],["Is detailed (25+ words)",a.trim().split(/\s+/).length>=25]];
+const n=c.filter(x=>x[1]).length;if(n>=4){S.done[q]=true;sv()}
+$("#res").innerHTML=c.map(x=>`<div class="${x[1]?"ok":"wa"}">${x[1]?"✓":"✗"} ${x[0]}</div>`).join("")+`<p><b>${n}/5.</b> ${n>=4?"Fair-ready answer.":"Revise and check again."}</p>`}
+function score(){const t=S.r.reduce((s,v,i)=>s+v*RW[i],0);$("#v").innerHTML=`<div class="mu" style="margin-bottom:10px">Score your group honestly, then compare with your teacher’s rubric.</div>`+RN.map((n,i)=>`<div class="card"><h2>${n}</h2><div class="mu">${RD[i]}</div><select onchange="S.r[${i}]=+this.value;sv();score()"><option value="0">Choose a level</option>${[4,3,2,1].map(v=>`<option value="${v}" ${S.r[i]==v?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")+`<div class="card"><h2>Self-score: ${t} / 40</h2><div class="mu">Lowest rows are your revision priorities.</div></div>`}
+function outl(){const p=S.p;const g=k=>p[k]||"[add this on the Plan tab]";
+const evl=S.h.map((x,i)=>`- ${HY[i]}: ${x.t||"[no hypothesis yet]"} (${x.m.join(", ")||"no method"}, n = ${x.n||"?"}). Finding: ${x.s||"[add finding]"}`).join("\n");
+const T=`SLIDE 1 – Product\n${g("prod")}\n\nSLIDE 2 – Marketing objective\n${g("obj")}\n\nSLIDE 3 – Value proposition\n${g("vp")}\n\nSLIDE 4 – Brand identity\n${S.brand?"[Your brand image is below. Copy it into this slide.]":"[Upload your brand image on the Plan tab]"}\n\nSLIDE 5 – What our research showed\n${evl}\n\nSLIDE 6 – Data visualization\n${g("viz")}\n\nSLIDE 7 – Promotional artifacts\n1) ${g("a1")}\n2) ${g("a2")}\n3) ${g("a3")}\nDigital tool: ${g("dig")}\n\nSLIDE 8 – What we would change next\n[use your Evidence tab findings]`;
+$("#v").innerHTML=`<div class="card"><h2>Slide outline</h2><div class="mu">Built from your work. Select all, copy, and paste into your deck, poster, or script.</div><textarea id="ot" style="min-height:360px" readonly>${esc(T)}</textarea><button class="btn pri" onclick="const t=$('#ot');t.select();try{document.execCommand('copy')}catch(e){}">Select and copy</button> <button class="btn" id="rs" onclick="rst()">Start over</button></div>${pics()}`}
+function rst(){const b=$("#rs");if(b.dataset.s){S=fresh();save();show()}else{b.dataset.s=1;b.textContent="Tap again to erase everything"}}
+const HT=["Task 1 and Task 3 worksheets","Task 4 MVP work","Task 4 customer-preference research","Task 4 branding work","Task 5 pricing work","Task 7 campaign work"];
+const gk=n=>String(n||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+function setG(v){S.gname=v.trim();save()}
+function rep(){const L=["MARKETING FAIR STUDIO - STUDENT WORK","Group: "+(S.gname||"[not entered]"),"Students: "+(S.names||"[not entered]"),"Saved: "+new Date().toLocaleString(),"Readiness: "+pct()+"%","","== RESEARCH EVIDENCE =="];
+S.h.forEach((x,i)=>{L.push((i+1)+". "+HY[i],"Hypothesis: "+(x.t||"[blank]"),"Methods: "+(x.m.join(", ")||"[none]"),"People asked or observed (n): "+(x.n||"[blank]"),"Secondary sources: "+(x.sec||"[none]"),"Raw evidence attached or linked: "+(x.raw?"Yes":"No"),"Raw data link: "+(x.link||"[none]"),"Raw data photo: "+(x.img?"added (see picture report)":"[none]"),"Findings (supported, challenged, surprised): "+(x.s||"[blank]"),"")});
+L.push("== MARKETING PLAN ==");PF.forEach(f=>L.push(f[1]+": "+(S.p[f[0]]||"[blank]")));L.push("Brand image: "+(S.brand?"added (see picture report)":"[none]"));
+L.push("","== PITCH PRACTICE ==","Fair-ready practice answers: "+Object.keys(S.done).length,"","== SELF-SCORE (1-4 each) ==");
+let t=0;RN.forEach((n,i)=>{L.push(n+": "+(S.r[i]||"not scored"));t+=S.r[i]*RW[i]});L.push("Total: "+t+" / 40","","---DATA (do not edit; used to reload your work)---",JSON.stringify(S));return L.join("\n")}
+function dl(){$("#v").innerHTML=`<div class="card"><h2>Download and submit</h2><ol class="mu"><li>Enter your group name and student names at the top of the page.</li><li>Click Download my work.</li><li>Upload the .txt file to the Canvas assignment. If you added photos or a brand image, also click Download picture report and upload that file.</li></ol><button class="btn pri" onclick="gof()">Download my work</button> <button class="btn" onclick="gor()">Download picture report (.html)</button> <label class="btn" style="display:inline-block">Load saved work<input type="file" accept=".txt" hidden onchange="ldf(this.files[0])"></label><div class="mu">Loading restores your text and links. Add photos again.</div><div class="st" id="dm"></div></div><div class="card"><h2>Preview</h2><textarea readonly style="min-height:300px">${esc(rep())}</textarea></div>`}
+function dlf(c,t,n){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;document.body.appendChild(a);a.click();a.remove();$("#dm").textContent="Downloaded. Check your Downloads folder."}catch(e){$("#dm").textContent="Download didn’t work. Copy the preview text below into a document instead."}}
+function gof(){dlf(rep(),"text/plain",(gk(S.gname)||"my-group")+"-marketing-fair-work.txt")}
+function pl(){const a=[];if(S.brand)a.push(["Brand image",S.brand]);S.h.forEach((x,i)=>{if(x.img)a.push(["Raw data photo: "+HY[i],x.img])});return a}
+function gor(){const t=rep().split("---DATA")[0];dlf("<!DOCTYPE html><meta charset=utf-8><title>Marketing Fair picture report</title><body style='font-family:system-ui;max-width:800px;margin:20px auto'><pre style='white-space:pre-wrap;font:inherit'>"+esc(t)+"</pre>"+pl().map(p=>"<h3>"+esc(p[0])+"</h3><img src='"+p[1]+"' style='max-width:100%'>").join("")+"</body>","text/html",(gk(S.gname)||"my-group")+"-picture-report.html")}
+function img(f,cb){const r=new FileReader();r.onload=()=>{const m=new Image();m.onload=()=>{const k=Math.min(1,900/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.7))};m.onerror=()=>cb("");m.src=r.result};r.readAsDataURL(f)}
+function pic(i,f){if(!f)return;img(f,d=>{if(!d)return;if(i==="b")S.brand=d;else S.h[i].img=d;const ok=save();show();if(!ok)$("#pm").textContent="This photo is too big to keep in this browser. Download your work now and remove other photos."})}
+function clr(i){if(i==="b")S.brand="";else S.h[i].img="";save();show()}
+function brandCard(){return `<div class="card"><h2>Brand image</h2><div class="mu">Upload your logo or brand board (photo or screenshot). It shows up in your Slide outline.</div><input type="file" accept="image/*" onchange="pic('b',this.files[0])">${S.brand?`<div><img src="${S.brand}" style="max-width:100%;max-height:220px;border-radius:6px"> <button class="btn" onclick="clr('b')">Remove</button></div>`:""}</div>`}
+function pics(){const a=pl();return `<div class="card"><h2>Pictures for your slides</h2><div class="mu">Right-click (or press and hold) an image to copy or save it, then add it to your slides.</div>${a.length?a.map(p=>`<p class="mu">${esc(p[0])}</p><img src="${p[1]}" style="max-width:100%;border-radius:6px">`).join(""):"<div class='mu'>No pictures yet. Add a brand image on the Plan tab and data photos on the Evidence tab.</div>"}</div>`}
+function ldf(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const t=String(r.result),i=t.indexOf("---DATA"),o=JSON.parse(t.slice(t.indexOf("\n",i)+1).trim());if(!o.h)throw 0;S=o;S.tab=5;save();$("#gn").value=S.gname||"";$("#nm").value=S.names||"";show()}catch(e){$("#dm").textContent="That file couldn’t be loaded. Use a file downloaded from this tool."}};r.readAsText(f)}
+$("#gn").value=S.gname||"";$("#nm").value=S.names||"";
+show();
+</script></body></html>
